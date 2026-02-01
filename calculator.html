@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TIS Pricing & Visits Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0f172a;
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #e2e8f0;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .input-card {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid #334155;
+            margin-bottom: 40px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.95em;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 18px 50px 18px 24px;
+            font-size: 1.2em;
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            color: #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper input::-webkit-outer-spin-button,
+        .input-wrapper input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .input-wrapper input[type=number] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        .number-controls {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .number-control-btn {
+            width: 32px;
+            height: 20px;
+            background: transparent;
+            border: 1px solid #667eea;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            color: #667eea;
+            font-size: 0.7em;
+        }
+
+        .number-control-btn:hover {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: #764ba2;
+            color: #764ba2;
+        }
+
+        .number-control-btn:active {
+            background: rgba(102, 126, 234, 0.3);
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .calculate-btn {
+            flex: 1;
+            padding: 18px;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .reset-btn {
+            flex: 0.4;
+            padding: 18px;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #cbd5e1;
+            background: transparent;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        .reset-btn:hover {
+            border-color: #ef4444;
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(239, 68, 68, 0.2);
+        }
+
+        .reset-btn:active {
+            transform: translateY(0);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid #334155;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border-color: #667eea;
+        }
+
+        .result-label {
+            font-size: 1em;
+            color: #94a3b8;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .result-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .result-unit {
+            font-size: 0.9em;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .input-card {
+                padding: 25px;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .result-value {
+                font-size: 1.6em;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .reset-btn {
+                flex: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .error-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 2px solid #ef4444;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(239, 68, 68, 0.5);
+            z-index: 1000;
+            min-width: 400px;
+            text-align: center;
+        }
+
+        .error-popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            backdrop-filter: blur(4px);
+        }
+
+        .error-popup-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .error-popup-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #fca5a5;
+            margin-bottom: 15px;
+        }
+
+        .error-popup-message {
+            color: #cbd5e1;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .error-popup-button {
+            padding: 12px 30px;
+            font-size: 1em;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .error-popup-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .error-popup {
+                min-width: 90%;
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>TIS Pricing & Visits Calculator</h1>
+        </div>
+
+        <div class="input-card">
+            <div class="input-group">
+                <label for="area">Built-Up Area (BUA):</label>
+                <div class="input-wrapper">
+                    <input 
+                        type="number" 
+                        id="area" 
+                        placeholder="Enter BUA value (m²)" 
+                        min="0" 
+                        max="1000000"
+                        step="1"
+                        autofocus
+                    >
+                    <div class="number-controls">
+                        <button type="button" class="number-control-btn" onclick="incrementArea()">▲</button>
+                        <button type="button" class="number-control-btn" onclick="decrementArea()">▼</button>
+                    </div>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="calculate-btn" onclick="calculateValues()">
+                    Calculate Values
+                </button>
+                <button class="reset-btn" onclick="resetForm()">
+                    Reset
+                </button>
+            </div>
+        </div>
+
+        <div id="resultsSection" class="hidden">
+            <div class="results-grid fade-in">
+                <div class="result-card">
+                    <div class="result-label">Input Area Value:</div>
+                    <div class="result-value" id="inputArea">-</div>
+                    <div class="result-unit">m²</div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-label">Estimated Number of Visits:</div>
+                    <div class="result-value" id="numberOfVisits">-</div>
+                    <div class="result-unit">Visits</div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-label">Estimated Price per m²:</div>
+                    <div class="result-value" id="pricePerSqm">-</div>
+                    <div class="result-unit">SAR/m²</div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-label">Selling Price:</div>
+                    <div class="result-value" id="sellingPrice">-</div>
+                    <div class="result-unit">SAR</div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-label">Visit Estimated Price:</div>
+                    <div class="result-value" id="visitEstimatedPrice">-</div>
+                    <div class="result-unit">SAR</div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-label">Design Review Estimated Price:</div>
+                    <div class="result-value" id="designReviewPrice">-</div>
+                    <div class="result-unit">SAR</div>
+                </div>
+            </div>
+        </div>
+        
+        <footer style="text-align: center; padding: 30px 20px; color: #64748b; font-size: 1em; border-top: 1px solid #334155; margin-top: 40px; font-weight: bolder; opacity: 0.5;">
+            <p>CPV Arabia &copy;2026</p>
+        </footer>
+    </div>
+
+    <script>
+        // البيانات والثوابت
+        const MINIMUM_AREA = 854.7;
+        const MINIMUM_SELLING_PRICE = 10000;
+        const FIXED_PRICE_PER_SQM = 11.7; // السعر الثابت لكل م² للمساحات أقل من 854.7
+        
+        const ranges = [
+            { from: 854.7, to: 5000, l: 11.7, u: 10.2212855637513, addf: 0.0059, mv: 8, basePrice: null },
+            { from: 5000, to: 10000, l: 11.5, u: 11.3, addf: 0.0025, mv: 38, basePrice: 58500 },
+            { from: 10000, to: 20000, l: 11, u: 10.5, addf: 0.003, mv: 50, basePrice: 115000 },
+            { from: 20000, to: 50000, l: 10.5, u: 10.1666666666667, addf: 0.00233333333333333, mv: 80, basePrice: 220000 },
+            { from: 50000, to: 1000000, l: 8.5, u: 6.5, addf: 0.001, mv: 150, basePrice: 525000 }
+        ];
+
+        function findRange(area) {
+            for (let i = 0; i < ranges.length; i++) {
+                if (area >= ranges[i].from && area <= ranges[i].to) {
+                    return ranges[i];
+                }
+            }
+            return ranges[ranges.length - 1];
+        }
+
+        function calculateFromFormulas(inputArea) {
+            // المساحة الفعلية للحسابات (للزيارات فقط)
+            const areaForCalculation = inputArea < MINIMUM_AREA ? MINIMUM_AREA : inputArea;
+            const range = findRange(areaForCalculation);
+            
+            // المتغيرات
+            const inp = areaForCalculation;
+            const i = range.from;
+            const l = range.l;
+            const u = range.u;
+            const add = inp - i;
+            const addf = range.addf;
+            const mv = range.mv;
+            
+            // حساب عدد الزيارات (يستخدم areaForCalculation)
+            const tv = (add * addf) + mv;
+            
+            // حساب سعر البيع
+            let sellingPrice;
+            
+            if (inputArea < MINIMUM_AREA) {
+                // للمساحات أقل من 854.7: السعر ثابت
+                sellingPrice = MINIMUM_SELLING_PRICE;
+            } else if (inputArea <= 5000) {
+                // للمساحات 854.7 - 5000: linear calculation
+                sellingPrice = inputArea * l;
+            } else {
+                // للمساحات فوق 5000
+                sellingPrice = range.basePrice + (add * u);
+            }
+            
+            // تطبيق قاعدة الحد الأدنى لسعر البيع
+            if (sellingPrice < MINIMUM_SELLING_PRICE) {
+                sellingPrice = MINIMUM_SELLING_PRICE;
+            }
+            
+            // حساب السعر المقدر للزيارة
+            const visitEstimatedPrice = (sellingPrice / tv) * 0.75;
+            
+            // حساب سعر مراجعة التصميم
+            const designReviewPrice = sellingPrice * 0.25;
+            
+            // السعر لكل متر مربع
+            let pricePerSqm;
+            
+            if (inputArea < MINIMUM_AREA) {
+                // للمساحات أقل من 854.7: القيمة ثابتة
+                pricePerSqm = FIXED_PRICE_PER_SQM;
+            } else {
+                // للمساحات 854.7 وما فوق: محسوبة من القسمة
+                pricePerSqm = sellingPrice / inputArea;
+            }
+            
+            return {
+                area: inputArea,
+                numberOfVisits: tv,
+                pricePerSqm: pricePerSqm,
+                sellingPrice: sellingPrice,
+                visitEstimatedPrice: visitEstimatedPrice,
+                designReviewPrice: designReviewPrice
+            };
+        }
+
+        function formatNumber(num) {
+            return new Intl.NumberFormat('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(num);
+        }
+
+        function formatVisits(num) {
+            return new Intl.NumberFormat('en-US', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(Math.round(num));
+        }
+
+        function showError(message) {
+            const overlay = document.createElement('div');
+            overlay.className = 'error-popup-overlay';
+            
+            const popup = document.createElement('div');
+            popup.className = 'error-popup fade-in';
+            popup.innerHTML = 
+                '<div class="error-popup-icon">⚠️</div>' +
+                '<div class="error-popup-title">Invalid Input</div>' +
+                '<div class="error-popup-message">' + message + '</div>' +
+                '<button class="error-popup-button" onclick="closeError()">OK</button>';
+            
+            document.body.appendChild(overlay);
+            document.body.appendChild(popup);
+            
+            overlay.onclick = closeError;
+        }
+
+        function closeError() {
+            const overlay = document.querySelector('.error-popup-overlay');
+            const popup = document.querySelector('.error-popup');
+            if (overlay) overlay.remove();
+            if (popup) popup.remove();
+            document.getElementById('area').focus();
+        }
+
+        function incrementArea() {
+            const input = document.getElementById('area');
+            const currentValue = parseFloat(input.value) || 0;
+            const newValue = currentValue + 1;
+            if (newValue <= 1000000) {
+                input.value = newValue;
+            }
+        }
+
+        function decrementArea() {
+            const input = document.getElementById('area');
+            const currentValue = parseFloat(input.value) || 0;
+            const newValue = currentValue - 1;
+            if (newValue >= 0) {
+                input.value = newValue;
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('area').value = '';
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.classList.add('hidden');
+            document.getElementById('area').focus();
+        }
+
+        function calculateValues() {
+            const areaInput = document.getElementById('area');
+            const area = parseFloat(areaInput.value);
+
+            if (isNaN(area) || area < 0 || area > 1000000) {
+                showError('Please enter a valid area between 0 and 1,000,000 m²');
+                return;
+            }
+
+            const result = calculateFromFormulas(area);
+            displayResults(result);
+        }
+
+        function displayResults(result) {
+            document.getElementById('inputArea').textContent = formatNumber(result.area);
+            document.getElementById('numberOfVisits').textContent = formatVisits(result.numberOfVisits);
+            document.getElementById('pricePerSqm').textContent = formatNumber(result.pricePerSqm);
+            document.getElementById('sellingPrice').textContent = formatNumber(result.sellingPrice);
+            document.getElementById('visitEstimatedPrice').textContent = formatNumber(result.visitEstimatedPrice);
+            document.getElementById('designReviewPrice').textContent = formatNumber(result.designReviewPrice);
+
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.classList.remove('hidden');
+            
+            setTimeout(function() {
+                resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        document.getElementById('area').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                calculateValues();
+            }
+        });
+    </script>
+</body>
+</html>
